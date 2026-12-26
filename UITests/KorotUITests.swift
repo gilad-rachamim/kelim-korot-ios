@@ -73,8 +73,11 @@ final class KorotUITests: XCTestCase {
         let target = field(label)
         reach(target, label)
         target.tap()
-        // בסימולטור איטי המקלדת מופיעה לפעמים באיחור
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { target.tap() }
+        // שדה שגלל אל מתחת לשורת השלבים מדווח כלחיץ, אבל ההקשה לא מגיעה אליו: גוללים חזרה ומקישים שוב
+        for _ in 0..<2 where !app.keyboards.firstMatch.waitForExistence(timeout: 5) {
+            scroll(up: false)
+            target.tap()
+        }
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "אין מקלדת בשדה \(label)")
         target.typeText(text)
         if check {
