@@ -17,11 +17,14 @@ func writePDF(_ cv: CV) -> URL? {
 
 struct FinishStep: View {
     @EnvironmentObject var store: Store
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var url: URL?
 
     var body: some View {
         Text("בחרו תבנית").font(.headline)
-        HStack(spacing: 8) {
+        // בטקסט ענק הכפתורים זה מתחת לזה, כדי שמילה לא תישבר באמצע
+        let templates = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        templates {
             ForEach(TemplateKind.allCases) { kind in
                 let chosen = store.cv.template == kind
                 Button { store.cv.template = kind } label: {
