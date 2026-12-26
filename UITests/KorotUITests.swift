@@ -191,8 +191,9 @@ final class KorotUITests: XCTestCase {
             app.swipeDown(velocity: .fast)
         }
         shot("8-photo-after")
-        if app.buttons["לסיום ול-PDF"].waitForExistence(timeout: 5) { app.buttons["לסיום ול-PDF"].tap() }
-        else { XCTFail("אין כפתור לסיום") }
+        // מיד אחרי סגירת בורר התמונות ההקשה הראשונה לפעמים הולכת לאיבוד
+        tap("לסיום ול-PDF")
+        if !app.buttons["שיתוף PDF"].waitForExistence(timeout: 10) { tap("לסיום ול-PDF") }
 
         XCTAssertTrue(app.buttons["שיתוף PDF"].waitForExistence(timeout: 20))
         audit("9-finish-classic")
