@@ -40,8 +40,6 @@ jobs:
           }
           sleep 5
           shot 01-guide
-          sleep 8
-          xcrun simctl io "$DEVICE" screenshot shots/01-guide.png
           shot 02-empty -demo -empty
           shot 03-details -demo
           shot 04-zoom -demo -zoom

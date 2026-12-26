@@ -64,10 +64,16 @@ struct Document {
     }
 }
 
+func hasHebrewLetters(_ s: String) -> Bool {
+    s.unicodeScalars.contains { (0x05D0...0x05EA).contains($0.value) }
+}
+
 /// טקסט עם כיוון נכון: שורה שיש בה עברית נכתבת מימין לשמאל, שורה לועזית משמאל לימין, ושתיהן מיושרות לימין.
 func styled(_ text: String, size: CGFloat, weight: UIFont.Weight = .regular, color: UIColor = ink,
             alignment: NSTextAlignment = .right) -> NSAttributedString {
-    let hasHebrew = text.unicodeScalars.contains { (0x0590...0x05FF).contains($0.value) }
+    let hasHebrew = hasHebrewLetters(text)
+    // קיצור כמו B.Sc. נשאר שלם גם בתוך משפט עברי
+    let text = hasHebrew ? text.replacingOccurrences(of: #"([A-Za-z]\.[A-Za-z]+\.)(?= )"#, with: "$1\u{200E}", options: .regularExpression) : text
     let hasLatin = text.unicodeScalars.contains { $0.properties.isAlphabetic && $0.value < 0x0250 }
     let style = NSMutableParagraphStyle()
     style.baseWritingDirection = (!hasHebrew && hasLatin) ? .leftToRight : .rightToLeft
@@ -82,7 +88,7 @@ func styled(_ text: String, size: CGFloat, weight: UIFont.Weight = .regular, col
 }
 
 /// מבודד ערך (טלפון, מייל, קישור) כדי שלא יתהפך בתוך שורה עברית
-func isolate(_ s: String) -> String { "\u{2068}\(s)\u{2069}" }
+func isolate(_ s: String) -> String { "\(hasHebrewLetters(s) ? "\u{2067}" : "\u{2066}")\(s)\u{2069}" }
 func ltr(_ s: String) -> String { "\u{2066}\(s)\u{2069}" }
 
 func height(of s: NSAttributedString, width: CGFloat) -> CGFloat {

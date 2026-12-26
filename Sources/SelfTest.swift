@@ -1,3 +1,4 @@
+#if targetEnvironment(simulator)
 import UIKit
 import PDFKit
 
@@ -33,8 +34,9 @@ enum SelfTest {
                 }
             }
         }
-        let saved = try? JSONDecoder().decode(CV.self, from: JSONEncoder().encode(CV.sample))
-        check("save round trip", saved == CV.sample)
+        let original = CV.sample
+        let saved = try? JSONDecoder().decode(CV.self, from: JSONEncoder().encode(original))
+        check("save round trip", saved == original)
         print("SELFTEST DONE failures=\(failures)")
         fflush(stdout)
         exit(0) // מצב בדיקה בלבד
@@ -50,3 +52,4 @@ enum SelfTest {
         }
     }
 }
+#endif

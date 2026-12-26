@@ -66,6 +66,9 @@ private func bullets(_ text: String, tag: String, flow: Flow, inset: CGFloat = 0
     }
 }
 
+/// כישור של כמה מילים לא נשבר באמצע
+private func unbroken(_ s: String) -> String { isolate(s.replacingOccurrences(of: " ", with: "\u{00A0}")) }
+
 private func languageLine(_ l: Language) -> String {
     [l.name, l.level].map(\.trimmed).filter { !$0.isEmpty }.map(isolate).joined(separator: " – ")
 }
@@ -89,7 +92,7 @@ private func stackedSections(_ cv: CV, _ flow: Flow) {
     for (title, list) in [("ניסיון תעסוקתי", jobEntries(cv)), ("השכלה", studyEntries(cv)), (cv.service.kind.title, serviceEntries(cv))] where !list.isEmpty {
         heading(title, flow)
         for e in list {
-            flow.space(3)
+            flow.space(7)
             flow.keep(48)
             flow.text(styled(e.title, size: 11.5, weight: .semibold), tags: e.headTags, after: 1)
             flow.text(styled(e.dates, size: 9.5, color: faded), tags: e.dateTags, after: 2)
@@ -125,7 +128,7 @@ private func classic(_ cv: CV, _ placeholders: Bool) -> Document {
     stackedSections(cv, flow)
     if !cv.skillList.isEmpty {
         heading("כישורים", flow)
-        flow.text(styled(cv.skillList.map(isolate).joined(separator: "  •  "), size: 10.5), tags: ["skills"])
+        flow.text(styled(cv.skillList.map(unbroken).joined(separator: "  •  "), size: 10.5), tags: ["skills"])
     }
     let languages = cv.languages.map(languageLine).filter { !$0.isEmpty }
     if !languages.isEmpty {
@@ -221,7 +224,7 @@ private func columns(_ cv: CV, _ placeholders: Bool) -> Document {
     for (title, list) in [("ניסיון תעסוקתי", jobEntries(cv)), ("השכלה", studyEntries(cv)), (cv.service.kind.title, serviceEntries(cv))] where !list.isEmpty {
         heading(title, flow)
         for e in list {
-            flow.space(4)
+            flow.space(7)
             row(e.dates, tags: e.dateTags) {
                 flow.text(styled(e.title, size: 11.5, weight: .semibold), tags: e.headTags, inset: column, after: 2)
                 bullets(e.details, tag: e.detailTag, flow: flow, inset: column)
@@ -230,7 +233,7 @@ private func columns(_ cv: CV, _ placeholders: Bool) -> Document {
     }
     if !cv.skillList.isEmpty {
         heading("כישורים", flow)
-        text(styled(cv.skillList.map(isolate).joined(separator: "  •  "), size: 10.5), ["skills"])
+        text(styled(cv.skillList.map(unbroken).joined(separator: "  •  "), size: 10.5), ["skills"])
     }
     if cv.languages.contains(where: { !languageLine($0).isEmpty }) {
         heading("שפות", flow)

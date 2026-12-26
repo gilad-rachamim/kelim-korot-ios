@@ -7,7 +7,9 @@ struct KorotApp: App {
 
     init() {
         let args = ProcessInfo.processInfo.arguments
+        #if targetEnvironment(simulator)
         if args.contains("-selftest") { SelfTest.run() }
+        #endif
         _store = StateObject(wrappedValue: Store(preset: args.contains("-demo") ? (args.contains("-empty") ? CV() : .sample) : nil))
     }
 
