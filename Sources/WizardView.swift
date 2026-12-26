@@ -65,6 +65,10 @@ struct WizardView: View {
                         .accessibilityLabel("אפשרויות")
                 }
                 ToolbarItemGroup(placement: .keyboard) {
+                    // הסרגל התחתון מוסתר בזמן הקלדה, ולכן ההמשך זמין כאן
+                    if step != .finish {
+                        Button("לשלב הבא") { go(Step(rawValue: step.rawValue + 1)!) }
+                    }
                     Spacer()
                     Button("סגירת המקלדת") { focus = nil }
                 }
