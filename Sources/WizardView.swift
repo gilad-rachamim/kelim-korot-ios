@@ -25,25 +25,32 @@ struct WizardView: View {
     @State private var confirmSample = false
     @State private var confirmClear = false
     @FocusState private var focus: String?
+    @Environment(\.verticalSizeClass) private var heightClass
 
     var body: some View {
         NavigationStack {
             GeometryReader { geo in
-                VStack(spacing: 0) {
+                // בטלפון לרוחב אין גובה: הדף החי עובר לצד, והשדות מקבלים את כל הגובה
+                let side = heightClass == .compact
+                let layout = side ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+                layout {
                     LivePage(cv: store.cv, focus: focus ?? (ProcessInfo.processInfo.arguments.contains("-zoom") ? "details.email" : nil))
-                        .frame(height: focus == nil ? geo.size.height * 0.4 : min(190, geo.size.height * 0.45))
+                        .frame(width: side ? geo.size.width * 0.38 : nil,
+                               height: side ? nil : focus == nil ? geo.size.height * 0.4 : min(190, geo.size.height * 0.45))
                         .background(Color(.systemGray5))
                         .contentShape(Rectangle())
                         .onTapGesture { showPages = true }
-                    stepBar
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            StepContent(step: step, focus: $focus)
+                    VStack(spacing: 0) {
+                        if !(side && focus != nil) { stepBar }
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 12) {
+                                StepContent(step: step, focus: $focus)
+                            }
+                            .padding(16)
                         }
-                        .padding(16)
+                        .scrollDismissesKeyboard(.interactively)
+                        if focus == nil { bottomBar }
                     }
-                    .scrollDismissesKeyboard(.interactively)
-                    if focus == nil { bottomBar }
                 }
             }
             .background(Color("Paper"))
