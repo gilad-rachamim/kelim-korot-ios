@@ -16,6 +16,13 @@ final class Store: ObservableObject {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent("cv.json")
         file = url
+        #if DEBUG
+        // בדיקות ענן: מתחילים ממכשיר נקי
+        if ProcessInfo.processInfo.environment["UITEST_RESET"] == "1" {
+            try? FileManager.default.removeItem(at: url)
+            UserDefaults.standard.removeObject(forKey: "seenGuide")
+        }
+        #endif
         if let data = try? Data(contentsOf: url), let saved = try? JSONDecoder().decode(CV.self, from: data) {
             cv = saved
         } else {
