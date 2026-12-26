@@ -2,7 +2,9 @@ import SwiftUI
 
 /// כותב PDF לקובץ זמני לצורך שיתוף
 func writePDF(_ cv: CV) -> URL? {
-    let safe = cv.name.trimmed.components(separatedBy: CharacterSet(charactersIn: "/\\:*?\"<>|")).joined()
+    let clean = cv.name.trimmed.components(separatedBy: CharacterSet(charactersIn: "/\\:*?\"<>|")).joined()
+    // שם קובץ מוגבל ל-255 בתים; שם ארוך היה מעלים את כפתורי השיתוף וההדפסה
+    let safe = String(String.UnicodeScalarView(clean.unicodeScalars.prefix(50)))
     let title = safe.isEmpty ? "קורות חיים" : "קורות חיים - \(safe)"
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(title + ".pdf")
     do {
