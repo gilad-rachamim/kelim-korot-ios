@@ -9,7 +9,7 @@ private func plain(_ s: String) -> String {
         .replacingOccurrences(of: "\u{00A0}", with: " ")
 }
 
-private var mixed: CV {
+private let mixed: CV = {
     var cv = CV()
     cv.name = "דנה Cohen"
     cv.headline = "מנהלת QA ו-Automation"
@@ -25,7 +25,7 @@ private var mixed: CV {
     cv.languages = [Language(name: "עברית", level: "שפת אם"), Language(name: "English", level: "Fluent")]
     cv.service = Service(kind: .army, role: "מש\"קית ת\"ש", unit: "חיל האוויר", from: "2008", to: "2010", details: "קורס מפקדים.")
     return cv
-}
+}()
 
 /// הרבה מאוד תוכן, מילים בלי רווחים ושורות ארוכות
 private var huge: CV {

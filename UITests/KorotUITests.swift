@@ -175,7 +175,8 @@ final class KorotUITests: XCTestCase {
         shot("8-picker")
         let photo = app.scrollViews.images.firstMatch
         if photo.waitForExistence(timeout: 10) {
-            photo.tap()
+            // התמונות בבורר (תהליך נפרד) לא מדווחות כלחיצות, ולכן לוחצים לפי מיקום
+            photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
             let chosen = app.buttons["החלפת תמונה"].waitForExistence(timeout: 20)
             print("AUDIT photo chosen=\(chosen)")
         } else {
@@ -260,6 +261,7 @@ final class KorotUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
         shot("14-landscape-details")
+        print("AUDIT landscape window=\(app.windows.firstMatch.frame)")
         let name = field("שם מלא")
         if name.exists && name.isHittable {
             name.tap()
