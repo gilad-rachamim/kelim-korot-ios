@@ -1,0 +1,57 @@
+name: build
+on:
+  push:
+    branches-ignore: [tests]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Korot.xcodeproj -scheme Korot -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Run in simulator
+        run: |
+          mkdir -p shots
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Korot.app
+          # מנוע ה-PDF: בדיקות + קבצי דוגמה
+          xcrun simctl launch --console-pty "$DEVICE" com.hakelim.korot -selftest | tee shots/selftest.txt
+          DATA=$(xcrun simctl get_app_container "$DEVICE" com.hakelim.korot data)
+          cp "$DATA"/Documents/*.pdf "$DATA"/Documents/*.png shots/ || true
+          grep -q 'SELFTEST DONE failures=0' shots/selftest.txt
+          shot() {
+            name=$1; shift
+            xcrun simctl terminate "$DEVICE" com.hakelim.korot || true
+            xcrun simctl launch "$DEVICE" com.hakelim.korot "$@"
+            sleep 8
+            xcrun simctl io "$DEVICE" screenshot "shots/$name.png"
+          }
+          sleep 5
+          shot 01-guide
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot shots/01-guide.png
+          shot 02-empty -demo -empty
+          shot 03-details -demo
+          shot 04-zoom -demo -zoom
+          shot 05-experience -demo -step 1
+          shot 06-service -demo -step 5
+          shot 07-finish -demo -step 7
+          shot 08-side -demo -step 7 -template 1
+          shot 09-pages -demo -pages -template 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
