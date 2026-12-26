@@ -32,7 +32,7 @@ struct FinishStep: View {
                 .accessibilityAddTraits(chosen ? .isSelected : [])
             }
         }
-        Group {
+        VStack(spacing: 10) {
             if let url {
                 ShareLink(item: url) {
                     Label("שיתוף PDF", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity).foregroundStyle(.white)

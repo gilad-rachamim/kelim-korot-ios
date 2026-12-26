@@ -66,9 +66,9 @@ struct LivePage: View {
 
     private func placement(_ rect: CGRect?, in size: CGSize) -> CGRect {
         guard let rect else {
-            let k = min((size.height - 16) / pageSize.height, (size.width - 16) / pageSize.width)
-            let w = pageSize.width * k, h = pageSize.height * k
-            return CGRect(x: (size.width - w) / 2, y: (size.height - h) / 2, width: w, height: h)
+            // ברוחב מלא מתחילת הדף, כדי שאפשר יהיה לקרוא
+            let w = size.width - 40
+            return CGRect(x: 20, y: 10, width: w, height: w * pageSize.height / pageSize.width)
         }
         let k = size.width / pageSize.width * 1.6
         let w = pageSize.width * k, h = pageSize.height * k
